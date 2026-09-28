@@ -1,4 +1,4 @@
-<mvc:View xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m"
+<mvc:View xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:u="sap.ui.unified"
     controllerName="com.golive.demiroren.zmmhesaptayin.ext.controller.BulkEntry">
     <VBox busy="{bulk>/busy}" busyIndicatorDelay="0">
         <MessageStrip text="{i18n>bulkHint}" type="Information" showIcon="true" class="sapUiSmallMarginBottom"/>
@@ -11,6 +11,8 @@
                     <Title text="{i18n>bulkEntry}" level="H2"/>
                     <ToolbarSpacer/>
                     <Button id="addRow" text="{i18n>addRow}" icon="sap-icon://add" press=".onAdd"/>
+                    <Button id="downloadTemplate" text="{i18n>downloadTemplate}" icon="sap-icon://download" press=".onDownloadTemplate"/>
+                    <u:FileUploader id="excelUploader" buttonOnly="true" buttonText="{i18n>uploadExcel}" icon="sap-icon://excel-attachment" fileType="xlsx,xls" sameFilenameAllowed="true" change=".onExcelUpload"/>
                     <Button id="saveRows" text="{i18n>saveRows}" type="Emphasized" enabled="{= ${bulk>/pending} > 0 }" press=".onSave"/>
                     <Button text="{i18n>discardRows}" enabled="{= ${bulk>/pending} > 0 }" press=".onDiscard"/>
                 </OverflowToolbar>

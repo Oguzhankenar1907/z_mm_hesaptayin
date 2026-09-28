@@ -93,7 +93,11 @@
       }
     },
     "resources": {
-      "css": []
+      "css": [
+        {
+          "uri": "css/style.css"
+        }
+      ]
     },
     "extends": {
       "extensions": {
@@ -130,13 +134,13 @@
               "views": {
                 "paths": [
                   {
+                    "key": "Records",
+                    "annotationPath": "com.sap.vocabularies.UI.v1.SelectionPresentationVariant#Records"
+                  },
+                  {
                     "key": "BulkEntry",
                     "label": "{i18n>bulkEntry}",
                     "template": "com.golive.demiroren.zmmhesaptayin.ext.fragment.BulkEntry"
-                  },
-                  {
-                    "key": "Records",
-                    "annotationPath": "com.sap.vocabularies.UI.v1.SelectionPresentationVariant#Records"
                   }
                 ],
                 "showCounts": false
@@ -149,6 +153,11 @@
                 }
               },
               "controlConfiguration": {
+                "@com.sap.vocabularies.UI.v1.SelectionFields": {
+                  "filterFields": {
+                    "Saknr": {}
+                  }
+                },
                 "@com.sap.vocabularies.UI.v1.LineItem": {
                   "tableSettings": {
                     "type": "ResponsiveTable"

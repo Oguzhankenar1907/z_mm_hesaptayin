@@ -17,6 +17,13 @@
                 <Annotation Term="UI.CreateHidden" Bool="true"/>
             </Annotations>
             <Annotations Target="SAP__self.ZC_MMT_HESAPTAYINType">
+                <Annotation Term="UI.SelectionFields">
+                    <Collection>
+                        <PropertyPath>Bukrs</PropertyPath>
+                        <PropertyPath>Knttp</PropertyPath>
+                        <PropertyPath>Saknr</PropertyPath>
+                    </Collection>
+                </Annotation>
                 <Annotation Term="UI.SelectionPresentationVariant" Qualifier="Records">
                     <Record Type="UI.SelectionPresentationVariantType">
                         <PropertyValue Property="Text" String="{i18n>records}"/>

@@ -13,7 +13,10 @@ import Messaging from "sap/ui/core/Messaging";
 import Message from "sap/ui/core/message/Message";
 import { Button$PressEvent } from "sap/m/Button";
 import ColumnListItem from "sap/m/ColumnListItem";
+import FileUploader, { FileUploader$ChangeEvent } from "sap/ui/unified/FileUploader";
 import { Entry, validateEntries } from "../model/BulkValidation";
+
+declare const sap: any;
 
 /** @namespace com.golive.demiroren.zmmhesaptayin.ext.controller */
 export default class BulkEntry extends Controller {
@@ -82,6 +85,109 @@ export default class BulkEntry extends Controller {
         this.updatePending();
     }
 
+    private async _loadXlsx(): Promise<any> {
+        if ((window as any).XLSX) {
+            return (window as any).XLSX;
+        }
+        return new Promise((resolve, reject) => {
+            const sUrl = sap.ui.require.toUrl("com/golive/demiroren/zmmhesaptayin/thirdparty/xlsx.full.min.js");
+            const oScript = document.createElement("script");
+            oScript.src = sUrl;
+            oScript.onload = () => resolve((window as any).XLSX);
+            oScript.onerror = () => reject(new Error("XLSX kütüphanesi yüklenemedi."));
+            document.head.appendChild(oScript);
+        });
+    }
+
+    async onDownloadTemplate(): Promise<void> {
+        try {
+            const XLSX = await this._loadXlsx();
+            const ws = XLSX.utils.aoa_to_sheet([
+                ["Şirket Kodu", "Hesap Tayin Kategorisi", "Ana Hesap"]
+            ]);
+            ws["!cols"] = [
+                { wch: 15 },
+                { wch: 25 },
+                { wch: 20 }
+            ];
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "HesapTayin");
+            XLSX.writeFile(wb, "Hesap_Tayin_Sablonu.xlsx");
+            MessageToast.show(this.text("templateDownloaded") || "Örnek şablon indirildi.");
+        } catch (error) {
+            MessageBox.error(error instanceof Error ? error.message : String(error));
+        }
+    }
+
+    async onExcelUpload(event: FileUploader$ChangeEvent): Promise<void> {
+        const files = event.getParameter("files") as unknown as FileList | undefined;
+        if (!files || !files.length) {
+            return;
+        }
+        const file = files[0];
+        const uploader = event.getSource() as FileUploader;
+
+        this.state.setProperty("/busy", true);
+        try {
+            const XLSX = await this._loadXlsx();
+            const buffer = await file.arrayBuffer();
+            const workbook = XLSX.read(buffer, { type: "array" });
+            const sheetName = workbook.SheetNames[0];
+            if (!sheetName) {
+                throw new Error(this.text("excelNoData"));
+            }
+            const sheet = workbook.Sheets[sheetName];
+            const rawData = XLSX.utils.sheet_to_json(sheet) as any[];
+
+            if (!rawData || !rawData.length) {
+                throw new Error(this.text("excelNoData"));
+            }
+
+            const entries: Entry[] = [];
+            for (let i = 0; i < rawData.length; i++) {
+                const row = rawData[i];
+                const sBukrs = String(
+                    row["Şirket Kodu"] || row["Sirket Kodu"] || row["Bukrs"] || row["BUKRS"] || ""
+                ).trim().toUpperCase();
+
+                const sKnttp = String(
+                    row["Hesap Tayin Kategorisi"] || row["Hesap Tayin Kat"] || row["Knttp"] || row["KNTTP"] || ""
+                ).trim().toUpperCase();
+
+                const sSaknr = String(
+                    row["Ana Hesap"] || row["Saknr"] || row["SAKNR"] || ""
+                ).trim();
+
+                entries.push({ Bukrs: sBukrs, Knttp: sKnttp, Saknr: sSaknr });
+            }
+
+            const issues = validateEntries(entries);
+            if (issues.length) {
+                MessageBox.error(
+                    issues.map((issue) => this.text(`entry_${issue.reason}`, [String(issue.row)])).join("\n")
+                );
+                return;
+            }
+
+            for (const entry of entries) {
+                const context = this.binding().create(
+                    { Bukrs: entry.Bukrs, Knttp: entry.Knttp, Saknr: entry.Saknr, IsActiveEntity: false },
+                    true
+                );
+                context.created()?.catch(() => { /* Discard rejects */ });
+                this.pending.push(context);
+            }
+
+            this.updatePending();
+            MessageToast.show(this.text("excelSuccess", [String(entries.length)]));
+        } catch (error) {
+            MessageBox.error(error instanceof Error ? error.message : String(error));
+        } finally {
+            uploader.clear();
+            this.state.setProperty("/busy", false);
+        }
+    }
+
     async onRemove(event: Button$PressEvent): Promise<void> {
         const context = event.getSource().getBindingContext() as Context;
         if (this.state.getProperty("/busy") || !context.isTransient() || !this.pending.includes(context)) {
@@ -109,7 +215,7 @@ export default class BulkEntry extends Controller {
             const data = context.getObject() as Entry;
             return { context, data: { Bukrs: data.Bukrs, Knttp: data.Knttp, Saknr: data.Saknr, IsActiveEntity: false } };
         });
-        for (const { context, data } of rows.reverse()) {
+        for (const { context, data } of rows) {
             const index = this.pending.indexOf(context);
             await context.delete("$direct");
             const replacement = this.binding().create(data, true);

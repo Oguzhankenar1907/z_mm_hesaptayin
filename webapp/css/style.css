@@ -1,0 +1,7 @@
+/* Editing Status filtresini FilterBar'dan tamamen gizle */
+[id*="EditingStatus"],
+[id*="editingStatus"],
+.sapUiMdcFilterField[id*="EditingStatus"],
+.sapUiCompFilterBar [id*="EditingStatus"] {
+    display: none !important;
+}
