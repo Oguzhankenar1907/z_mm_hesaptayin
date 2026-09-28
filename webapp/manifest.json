@@ -79,7 +79,12 @@
         "settings": {
           "operationMode": "Server",
           "autoExpandSelect": true,
-          "earlyRequests": true
+          "earlyRequests": true,
+          "groupProperties": {
+            "bulkCreate": {
+              "submit": "API"
+            }
+          }
         }
       },
       "@i18n": {
@@ -89,6 +94,15 @@
     },
     "resources": {
       "css": []
+    },
+    "extends": {
+      "extensions": {
+        "sap.ui.controllerExtensions": {
+          "sap.fe.templates.ListReport.ListReportController": {
+            "controllerName": "com.golive.demiroren.zmmhesaptayin.ext.controller.ListReport"
+          }
+        }
+      }
     },
     "routing": {
       "config": {},
@@ -113,6 +127,20 @@
             "settings": {
               "contextPath": "/ZC_MMT_HESAPTAYIN",
               "variantManagement": "Page",
+              "views": {
+                "paths": [
+                  {
+                    "key": "BulkEntry",
+                    "label": "{i18n>bulkEntry}",
+                    "template": "com.golive.demiroren.zmmhesaptayin.ext.fragment.BulkEntry"
+                  },
+                  {
+                    "key": "Records",
+                    "annotationPath": "com.sap.vocabularies.UI.v1.SelectionPresentationVariant#Records"
+                  }
+                ],
+                "showCounts": false
+              },
               "navigation": {
                 "ZC_MMT_HESAPTAYIN": {
                   "detail": {

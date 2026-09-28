@@ -1,0 +1,39 @@
+<mvc:View xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m"
+    controllerName="com.golive.demiroren.zmmhesaptayin.ext.controller.BulkEntry">
+    <VBox busy="{bulk>/busy}" busyIndicatorDelay="0">
+        <MessageStrip text="{i18n>bulkHint}" type="Information" showIcon="true" class="sapUiSmallMarginBottom"/>
+        <!-- Only locally created rows belong in this entry table. Refreshing after
+             a successful save clears them without loading persisted records. -->
+        <Table id="entryTable" growing="true" growingThreshold="50" sticky="ColumnHeaders,HeaderToolbar"
+            items="{path: '/ZC_MMT_HESAPTAYIN', parameters: {$$updateGroupId: 'bulkCreate', $filter: 'IsActiveEntity eq true and IsActiveEntity eq false'}}">
+            <headerToolbar>
+                <OverflowToolbar>
+                    <Title text="{i18n>bulkEntry}" level="H2"/>
+                    <ToolbarSpacer/>
+                    <Button id="addRow" text="{i18n>addRow}" icon="sap-icon://add" press=".onAdd"/>
+                    <Button id="saveRows" text="{i18n>saveRows}" type="Emphasized" enabled="{= ${bulk>/pending} > 0 }" press=".onSave"/>
+                    <Button text="{i18n>discardRows}" enabled="{= ${bulk>/pending} > 0 }" press=".onDiscard"/>
+                </OverflowToolbar>
+            </headerToolbar>
+            <columns>
+                <Column><Label text="{i18n>companyCode}" required="true"/></Column>
+                <Column><Label text="{i18n>accountAssignment}" required="true"/></Column>
+                <Column><Label text="{i18n>glAccount}" required="true"/></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>createdBy}"/></Column>
+                <Column width="3rem"><Text text="{i18n>rowActions}"/></Column>
+            </columns>
+            <items>
+                <ColumnListItem highlight="{= %{@$ui5.context.isTransient} ? 'Information' : 'None' }">
+                    <cells>
+                        <Input value="{Bukrs}" maxLength="4" editable="{= !!%{@$ui5.context.isTransient} }" valueLiveUpdate="true"/>
+                        <Input value="{Knttp}" maxLength="1" editable="{= !!%{@$ui5.context.isTransient} }" valueLiveUpdate="true"/>
+                        <Input value="{Saknr}" maxLength="10" editable="{= !!%{@$ui5.context.isTransient} }" valueLiveUpdate="true"/>
+                        <Text text="{CreatedBy}"/>
+                        <Button icon="sap-icon://delete" type="Transparent" tooltip="{i18n>removeRow}"
+                            visible="{= !!%{@$ui5.context.isTransient} }" press=".onRemove"/>
+                    </cells>
+                </ColumnListItem>
+            </items>
+        </Table>
+    </VBox>
+</mvc:View>
