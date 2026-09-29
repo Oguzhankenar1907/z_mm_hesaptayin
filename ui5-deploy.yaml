@@ -16,7 +16,7 @@ builder:
       afterTask: generateCachebusterInfo
       configuration:
         target:
-          url: https://my440393-api.s4hana.cloud.sap
+          url: https://my440403-api.s4hana.cloud.sap
           authenticationType: reentranceTicket # SAML support for vscode
         app:
           name: Z_MM_REPO
