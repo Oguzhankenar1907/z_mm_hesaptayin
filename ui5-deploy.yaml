@@ -22,7 +22,7 @@ builder:
           name: Z_MM_REPO
           description: Hesap Tayini Fiori Uygulaması
           package: ZMM
-          transport: HMXK900236
+          transport: HMXK900260
         exclude:
           - /test/
   resources:
